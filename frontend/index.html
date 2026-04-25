@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TraceVeda | Ayurvedic Product Traceability</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="login-bg">
+
+  <header>
+    <div class="logo">🌿 TraceVeda</div>
+    <nav id="main-nav" style="display: none;">
+      <span id="user-welcome" style="margin-right: 15px; font-weight: bold; color: var(--primary-color);"></span>
+      <button id="logout-btn" class="btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.9rem;">Logout</button>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div id="alert-box" style="display:none;" class="alert"></div>
+
+    <!-- LOGIN VIEW -->
+    <div id="view-login" class="view active">
+      <h2>Welcome to TraceVeda</h2>
+      <p style="margin-bottom: 2rem; color: #6b7280;">Login to the Ayurvedic Supply Chain System</p>
+
+      <div class="card" style="max-width: 400px; margin: 0 auto;">
+        <form id="login-form">-
+          <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" required>
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" required>
+          </div>
+          <button type="submit" class="btn-primary" style="width: 100%;">Login</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- HOME VIEW (Role Selection) -->
+    <div id="view-home" class="view">
+      <h2>Select Your Dashboard</h2>
+      <p style="margin-bottom: 2rem; color: #6b7280;">Choose your role in the supply chain to proceed.</p>
+
+      <div class="dashboard-grid">
+        <div class="card" style="text-align: center; cursor: pointer;" onclick="app.selectRole('farmer')">
+          <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">🧑‍🌾 Farmer</h3>
+          <p>Register products and manage your harvests.</p>
+        </div>
+        <div class="card" style="text-align: center; cursor: pointer;" onclick="app.selectRole('manufacturer')">
+          <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">🏭 Manufacturer</h3>
+          <p>Verify raw materials and upload packaged products.</p>
+        </div>
+        <div class="card" style="text-align: center; cursor: pointer;" onclick="app.selectRole('consumer')">
+          <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">🛒 Consumer</h3>
+          <p>Trace product authenticity and buy goods.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FARMER VIEW -->
+    <div id="view-farmer" class="view">
+      <h2>Farmer Dashboard</h2>
+
+      <div style="display: flex; gap: 10px; margin-bottom: 1rem;">
+        <button class="btn-secondary" onclick="app.showFarmerTab('add')">Add New Product</button>
+        <button class="btn-secondary" onclick="app.showFarmerTab('my-products')">My Products</button>
+        <button class="btn-secondary" onclick="app.showFarmerTab('orders')">Marketplace Orders</button>
+      </div>
+
+      <!-- Add Product Tab -->
+      <div id="far-tab-add" class="card">
+        <h3>Register New Product</h3>
+        <form id="farmer-product-form" style="margin-top: 1rem;">
+          <div class="form-group">
+            <label>Product Name (e.g., Ashwagandha Root)</label>
+            <input type="text" id="f-prod-name" required>
+          </div>
+          <div class="form-group">
+            <label>Price (₹)</label>
+            <input type="number" id="f-prod-price" min="0" step="0.01" placeholder="e.g. 500" required>
+          </div>
+          <div class="form-group">
+            <label>Details & Origin</label>
+            <textarea id="f-prod-details" rows="3" required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Upload Photo</label>
+            <input type="file" id="f-prod-photo" accept="image/*" required>
+          </div>
+          <button type="button" id="btn-get-location" class="btn-secondary" style="margin-bottom: 1rem;">📍 Tag My
+            Location</button>
+          <span id="f-location-status" style="font-size: 0.9rem; margin-left: 10px;"></span>
+
+          <button type="submit" class="btn-primary" style="width: 100%;">Submit & Generate QR</button>
+        </form>
+
+        <div id="farmer-qr-result" class="qr-container" style="display: none;">
+          <!-- Canvas will be injected here -->
+        </div>
+      </div>
+
+      <!-- My Products Tab -->
+      <div id="far-tab-my-products" class="card" style="display: none;">
+        <h3>My Registered Products</h3>
+        <p style="font-size: 0.9rem; color: #6b7280; margin-bottom: 1rem;">Details of all the products you have entered.
+        </p>
+        <div id="farmer-my-products-list" class="dashboard-grid">
+          <p>No products added yet.</p>
+        </div>
+      </div>
+
+      <!-- Orders Tab -->
+      <div id="far-tab-orders" class="card" style="display: none;">
+        <h3>Marketplace Orders</h3>
+        <p style="font-size: 0.9rem; color: #6b7280; margin-bottom: 1rem;">Orders placed by Manufacturers for your
+          products.</p>
+        <div id="farmer-orders-list">
+          <p>No orders yet.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANUFACTURER VIEW -->
+    <div id="view-manufacturer" class="view">
+      <h2>Manufacturer Dashboard</h2>
+      <div style="display: flex; gap: 10px; margin-bottom: 1rem; flex-wrap: wrap;">
+        <button class="btn-secondary" onclick="app.showManufacturerTab('verify')">Verify</button>
+        <button class="btn-secondary" onclick="app.showManufacturerTab('orders')">Orders / Marketplace</button>
+        <button class="btn-secondary" onclick="app.showManufacturerTab('my-orders')">My Orders</button>
+        <button class="btn-secondary" onclick="app.showManufacturerTab('packaging')">Update Packaging</button>
+      </div>
+
+      <!-- Verify Tab -->
+      <div id="man-tab-verify" class="card">
+        <h3>Verify Farmer Product</h3>
+        <p style="margin-bottom: 1rem;">Scan the farmer's QR code to verify authenticity using AI.</p>
+
+        <button id="btn-scan-farmer" class="btn-primary">📷 Scan QR Code</button>
+        <div id="scanner-container" style="margin-top: 1rem;"></div>
+
+        <div id="man-verify-result"
+          style="display: none; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #e5e7eb;">
+          <h4>Farmer's Original Details</h4>
+          <img id="mv-photo" src="" alt="Product Photo"
+            style="max-width: 100%; border-radius: 8px; margin-bottom: 1rem; display: none;">
+          <p><strong>Name:</strong> <span id="mv-name"></span></p>
+          <p><strong>Price:</strong> <span id="mv-price" style="color:var(--secondary-color); font-weight:bold;"></span>
+          </p>
+          <p><strong>Farmer:</strong> <span id="mv-farmer"></span></p>
+          <p><strong>Location:</strong> <span id="mv-location"></span></p>
+          <p><strong>Details:</strong> <span id="mv-details"></span></p>
+
+          <div id="mv-ai-step-2"
+            style="margin-top: 1.5rem; padding: 1rem; background: #e0f2fe; border-radius: 8px; border: 1px solid #bae6fd;">
+            <h4 style="color: #0369a1; margin-top:0;">Step 2: AI Verification</h4>
+            <p style="font-size: 0.9rem; color: #0c4a6e;">Upload a photo of the product you physically received. Our
+              Computer Vision AI will compare it to the farmer's original photo to detect fraud.</p>
+            <input type="file" id="mv-received-photo" accept="image/*"
+              style="margin-top: 0.5rem; margin-bottom: 0.5rem;" required>
+            <button id="btn-run-ai" class="btn-primary" style="width: 100%;">🔍 Run AI Analysis</button>
+            <div id="mv-ai-loader" style="display:none; text-align:center; margin-top:1rem;">
+              <div class="loader" style="margin: 0 auto;"></div>
+              <p style="font-size:0.8rem; color:#0369a1; margin-top:0.5rem;">Analyzing pixel density & structural
+                similarity...</p>
+            </div>
+          </div>
+
+          <div class="alert" id="mv-ai-alert" style="margin-top: 1rem; display: none;"></div>
+
+          <div id="mv-report-section"
+            style="display: none; margin-top: 1rem; padding: 1rem; background: #fef2f2; border-radius: 8px; border: 1px solid #fecaca;">
+            <h4 style="color: #991b1b; margin-top:0;">Report Fraudulent Activity</h4>
+            <p style="font-size: 0.9rem; margin-bottom: 0.5rem;">The AI has detected a high probability of product
+              tampering or substitution.</p>
+            <textarea id="mv-report-text" placeholder="Describe the issue (e.g. damaged, fake)"
+              style="width: 100%; padding: 0.5rem; margin-top: 0.5rem;"></textarea>
+            <input type="file" id="mv-report-photo" accept="image/*" style="margin-top: 0.5rem;">
+            <button class="btn-secondary" style="margin-top: 0.5rem; background: #dc2626; color: white;"
+              onclick="app.submitReport('mv')">Submit Fraud Report</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Uploads Tab -->
+      <div id="man-tab-packaging" class="card" style="display: none;">
+        <h3>Upload Packaged Product</h3>
+        <form id="man-upload-form" style="margin-top: 1rem;">
+          <div class="form-group">
+            <label>Product ID (Scanned from Farmer)</label>
+            <input type="text" id="m-prod-id" required placeholder="PROD-...">
+          </div>
+          <div class="form-group">
+            <label>Packaging Details & Batch No.</label>
+            <textarea id="m-packaging-details" rows="2" required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Upload Final Packaged Photo</label>
+            <input type="file" id="m-prod-photo" accept="image/*">
+          </div>
+          <button type="submit" class="btn-primary">Generate Final Consumer QR</button>
+        </form>
+
+        <div id="man-qr-result" class="qr-container" style="display: none;">
+          <h4>Final Consumer QR Code</h4>
+          <img id="man-qr-img" src="" alt="Final QR Code">
+          <p style="font-size: 0.8rem;">Attach this to the retail product.</p>
+        </div>
+      </div>
+
+      <!-- Orders Tab -->
+      <div id="man-tab-orders" class="card" style="display: none;">
+        <h3>Marketplace (Order from Farmers)</h3>
+        <div class="form-group" style="margin-top: 1rem; margin-bottom: 1.5rem;">
+          <input type="text" id="man-search-input" placeholder="Search products by name (e.g. Ashwagandha)..."
+            onkeyup="app.searchMarketplace('man')">
+        </div>
+        <div id="man-marketplace-list" class="dashboard-grid">
+          <div class="loader" id="man-market-loader"></div>
+        </div>
+      </div>
+
+      <!-- My Orders Tab -->
+      <div id="man-tab-my-orders" class="card" style="display: none;">
+        <h3>My Placed Orders</h3>
+        <p style="font-size: 0.9rem; color: #6b7280; margin-bottom: 1rem;">Track the status of the products you have
+          ordered.</p>
+        <div id="man-my-orders-list">
+          <p>You haven't placed any orders yet.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONSUMER VIEW -->
+    <div id="view-consumer" class="view">
+      <h2>Consumer Dashboard</h2>
+      <div style="display: flex; gap: 10px; margin-bottom: 1rem; flex-wrap: wrap;">
+        <button class="btn-secondary" onclick="app.showConsumerTab('verify')">Verify Product</button>
+        <button class="btn-secondary" onclick="app.showConsumerTab('orders')">Marketplace</button>
+        <button class="btn-secondary" onclick="app.showConsumerTab('my-orders')">My Orders</button>
+      </div>
+
+      <!-- Verify Tab -->
+      <div id="con-tab-verify" class="card">
+        <h3>Trace Your Product</h3>
+        <p style="margin-bottom: 1rem;">Scan the product QR code to see its entire journey from farm to your hands.</p>
+
+        <button id="btn-scan-consumer" class="btn-primary">📷 Scan Product QR</button>
+        <div id="con-scanner-container" style="margin-top: 1rem; width: 100%; max-width: 400px; display: none;"></div>
+
+        <div id="con-verify-result" style="display: none; margin-top: 1.5rem;">
+          <h4>Journey Timeline</h4>
+          <div
+            style="border-left: 3px solid var(--primary-color); padding-left: 15px; margin-top: 1rem; margin-bottom: 2rem;">
+            <div style="margin-bottom: 1.5rem; position: relative;">
+              <div
+                style="position: absolute; left: -24px; top: 0; background: var(--primary-color); color: white; border-radius: 50%; width: 20px; height: 20px; text-align: center; font-size: 12px; line-height: 20px;">
+                1</div>
+              <h5 style="color: var(--primary-color);">Harvested by Farmer</h5>
+              <img id="cv-farmer-photo" src="" alt="Farmer Photo"
+                style="max-width: 100%; border-radius: 8px; margin-bottom: 0.5rem; display: none;">
+              <p><strong>Name:</strong> <span id="cv-farmer-name"></span></p>
+              <p><strong>Price:</strong> <span id="cv-farmer-price"
+                  style="color:var(--secondary-color); font-weight:bold;"></span></p>
+              <p><strong>Location:</strong> <span id="cv-farmer-loc"></span></p>
+              <p><strong>Original Details:</strong> <span id="cv-farmer-details"></span></p>
+            </div>
+            <div style="position: relative;">
+              <div
+                style="position: absolute; left: -24px; top: 0; background: var(--primary-color); color: white; border-radius: 50%; width: 20px; height: 20px; text-align: center; font-size: 12px; line-height: 20px;">
+                2</div>
+              <h5 style="color: var(--primary-color);">Packaged by Manufacturer</h5>
+              <p><strong>Name:</strong> <span id="cv-man-name"></span></p>
+              <p><strong>Packaging:</strong> <span id="cv-man-details"></span></p>
+            </div>
+          </div>
+
+          <div id="cv-ai-step-2"
+            style="margin-top: 1.5rem; padding: 1rem; background: #e0f2fe; border-radius: 8px; border: 1px solid #bae6fd;">
+            <h4 style="color: #0369a1; margin-top:0;">Step 3: AI Verification</h4>
+            <p style="font-size: 0.9rem; color: #0c4a6e;">Upload a photo of the product you received. Our Computer
+              Vision AI will compare it to the farmer's original photo to detect fraud.</p>
+            <input type="file" id="cv-received-photo" accept="image/*"
+              style="margin-top: 0.5rem; margin-bottom: 0.5rem;" required>
+            <button id="btn-run-con-ai" class="btn-primary" style="width: 100%;">🔍 Run AI Analysis</button>
+            <div id="cv-ai-loader" style="display:none; text-align:center; margin-top:1rem;">
+              <div class="loader" style="margin: 0 auto;"></div>
+              <p style="font-size:0.8rem; color:#0369a1; margin-top:0.5rem;">Analyzing pixel density & structural
+                similarity...</p>
+            </div>
+          </div>
+
+          <div class="alert" id="cv-ai-alert" style="margin-top: 1rem; display: none;"></div>
+
+          <div id="cv-report-section"
+            style="display: none; padding: 1rem; background: #fef2f2; border-radius: 8px; border: 1px solid #fecaca; margin-top: 1rem;">
+            <h4 style="color: #991b1b; margin-top: 0;">Report Fraud</h4>
+            <p style="font-size: 0.9rem; margin-bottom: 0.5rem;">The AI has detected a high probability of product
+              tampering or substitution.</p>
+            <textarea id="cv-report-text" placeholder="Describe the issue"
+              style="width: 100%; padding: 0.5rem; margin-top: 0.5rem;"></textarea>
+            <input type="file" id="cv-report-photo" accept="image/*" style="margin-top: 0.5rem;">
+            <button class="btn-secondary" style="margin-top: 0.5rem; background: #dc2626; color: white;"
+              onclick="app.submitReport('cv')">Submit Fraud Report</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Orders Tab -->
+      <div id="con-tab-orders" class="card" style="display: none;">
+        <h3>Buy Ayurvedic Products</h3>
+        <div class="form-group" style="margin-top: 1rem; margin-bottom: 1.5rem;">
+          <input type="text" id="con-search-input" placeholder="Search products by name..."
+            onkeyup="app.searchMarketplace('con')">
+        </div>
+        <div id="con-marketplace-list" class="dashboard-grid">
+          <div class="loader" id="con-market-loader"></div>
+        </div>
+      </div>
+
+      <!-- My Orders Tab -->
+      <div id="con-tab-my-orders" class="card" style="display: none;">
+        <h3>My Placed Orders</h3>
+        <p style="font-size: 0.9rem; color: #6b7280; margin-bottom: 1rem;">Track the status of your purchases.</p>
+        <div id="con-my-orders-list">
+          <p>You haven't placed any orders yet.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CHECKOUT VIEW -->
+  <div id="view-checkout" class="view">
+    <button class="btn-secondary" style="margin-bottom: 1rem;" onclick="app.cancelCheckout()">← Back to
+      Marketplace</button>
+    <h2>Checkout Details</h2>
+
+    <div class="card" style="max-width: 600px; margin: 0 auto;">
+      <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 200px;">
+          <img id="chk-photo" src="" style="width: 100%; border-radius: 8px; display: none;">
+        </div>
+        <div style="flex: 2; min-width: 250px;">
+          <h3 id="chk-name" style="margin-top: 0;"></h3>
+          <p style="font-size: 0.9rem; color: #6b7280;">ID: <span id="chk-id"></span></p>
+          <p><strong>Price:</strong> <span id="chk-price"
+              style="color:var(--secondary-color); font-weight:bold; font-size: 1.2rem;"></span></p>
+          <p><strong>Seller:</strong> <span id="chk-seller"></span></p>
+          <p><strong>Details:</strong> <span id="chk-details"></span></p>
+        </div>
+      </div>
+
+      <hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid #e5e7eb;">
+
+      <form id="checkout-form">
+        <div class="form-group">
+          <label>Quantity</label>
+          <input type="number" id="chk-qty" value="1" min="1" required style="max-width: 100px;"
+            onchange="app.updateCheckoutTotal()" onkeyup="app.updateCheckoutTotal()">
+        </div>
+        <div class="form-group">
+          <label>Payment Mode</label>
+          <select id="chk-payment" required>
+            <option value="upi">UPI / Online Transfer</option>
+            <option value="card">Credit / Debit Card</option>
+            <option value="cod">Cash on Delivery</option>
+          </select>
+        </div>
+
+        <div style="background: #f9fafb; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+          <p style="font-size: 1.2rem; margin: 0;"><strong>Total Amount:</strong> <span id="chk-total"
+              style="color:var(--primary-color);">₹0.00</span></p>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width: 100%; font-size: 1.1rem; padding: 0.8rem;">Place
+          Order</button>
+      </form>
+
+      <div id="checkout-success" style="display: none; text-align: center; padding: 2rem 0;">
+        <h2 style="color: var(--primary-color); margin-bottom: 0.5rem;">🎉 Order Placed Successfully!</h2>
+        <p style="margin-bottom: 2rem;">The seller has been notified.</p>
+        <button class="btn-primary" onclick="app.goToMyOrders()">View My Orders</button>
+        <button class="btn-secondary" style="margin-left: 10px;" onclick="app.cancelCheckout()">Back to
+          Marketplace</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- External Library for QR Code Scanning and Generation -->
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
